@@ -1,0 +1,20 @@
+{
+  "selected_model": "Gradient Boosting (otimizado)",
+  "cv_rmse": 23847.30797857106,
+  "test": {
+    "RMSE": 23847.959315409713,
+    "MAE": 13944.590681146006,
+    "R2": 0.9290649499809046
+  },
+  "baseline_test": {
+    "RMSE": 94322.62486574918,
+    "MAE": 63838.10068259386,
+    "R2": -0.10966066411249265
+  },
+  "test_absolute_error_q90": 26535.837169027553,
+  "prediction_band": {
+    "method": "quantile_90_absolute_error_on_holdout",
+    "radius": 26535.837169027553,
+    "interpretation": "Faixa empirica de erro absoluto do holdout; nao e intervalo de confianca estatistico nem garantia individual."
+  }
+}
