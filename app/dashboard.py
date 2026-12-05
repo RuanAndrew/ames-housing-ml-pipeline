@@ -297,7 +297,7 @@ def page_overview() -> None:
                 template=PLOT_TEMPLATE,
             )
             chart.update_layout(height=430, yaxis_title=None, xaxis_title="Preço médio (US$)")
-            st.plotly_chart(chart, use_container_width=True)
+            st.plotly_chart(chart, width="stretch")
 
     with right:
         st.subheader("Preço médio por qualidade")
@@ -316,7 +316,7 @@ def page_overview() -> None:
                 template=PLOT_TEMPLATE,
             )
             chart.update_layout(height=430, showlegend=False, xaxis_title="Qualidade geral")
-            st.plotly_chart(chart, use_container_width=True)
+            st.plotly_chart(chart, width="stretch")
 
     st.divider()
     st.subheader("Evolução das vendas")
@@ -340,14 +340,14 @@ def page_overview() -> None:
             template=PLOT_TEMPLATE,
         )
         chart.update_layout(height=370, xaxis_title=None, yaxis_title="Preço médio (US$)")
-        st.plotly_chart(chart, use_container_width=True)
+        st.plotly_chart(chart, width="stretch")
 
     with st.expander("Consultar ranking completo de bairros"):
         display = ranking.copy()
         for column in ["preco_medio", "preco_mediano", "preco_medio_por_sqft"]:
             if column in display.columns:
                 display[column] = display[column].map(lambda value: format_money(value, 2))
-        st.dataframe(display, use_container_width=True, hide_index=True)
+        st.dataframe(display, width="stretch", hide_index=True)
         st.download_button(
             "Baixar ranking em CSV",
             ranking.to_csv(index=False).encode("utf-8-sig"),
@@ -408,7 +408,7 @@ def render_feature_input(
 def page_prediction() -> None:
     show_page_header(
         "Estimativa de preço",
-        "Simule o preço de venda de um imóvel usando o Gradient Boosting treinado.",
+        "Simule o preço de venda de um imóvel usando o modelo treinado.",
     )
 
     try:
@@ -420,6 +420,8 @@ def page_prediction() -> None:
         with st.expander("Detalhes técnicos"):
             st.code(str(error))
         return
+
+    st.caption(f"Modelo em uso: **{metadata.get('selected_model', 'não informado')}**")
 
     feature_names = list(predictor.feature_names)
     numeric_features = set(metadata.get("numeric_features", []))
@@ -492,7 +494,7 @@ def page_prediction() -> None:
         submitted = st.form_submit_button(
             "Estimar preço do imóvel",
             type="primary",
-            use_container_width=True,
+            width="stretch",
         )
 
     if not submitted:
@@ -560,7 +562,7 @@ def page_prediction() -> None:
 
     with st.expander("Ver os valores utilizados na previsão"):
         input_frame = pd.DataFrame([payload]).reindex(columns=feature_names)
-        st.dataframe(input_frame, use_container_width=True, hide_index=True)
+        st.dataframe(input_frame, width="stretch", hide_index=True)
 
 
 # Página 3 — Desempenho do modelo
@@ -652,7 +654,8 @@ def page_model_performance() -> None:
         else:
             rmse_column = find_column(
                 cv,
-                ["cv_rmse", "mean_test_score", "rmse", "rmse_mean", "score"],
+                ["RMSE medio CV", "cv_rmse", "mean_test_score", "rmse", "rmse_mean", "score"],
+
             )
             model_column = find_column(
                 cv,
@@ -668,8 +671,10 @@ def page_model_performance() -> None:
                     template=PLOT_TEMPLATE,
                 )
                 chart.update_layout(showlegend=False, height=390)
-                st.plotly_chart(chart, use_container_width=True)
-            st.dataframe(cv, use_container_width=True, hide_index=True)
+                st.plotly_chart(chart, width="stretch")
+            else:
+                st.info("Não reconheci as colunas de modelo e RMSE; veja a tabela abaixo.")
+            st.dataframe(cv, width="stretch", hide_index=True)
             st.download_button(
                 "Baixar resultados da validação cruzada",
                 cv.to_csv(index=False).encode("utf-8-sig"),
@@ -689,13 +694,7 @@ def page_model_performance() -> None:
             )
             score_column = find_column(
                 importance,
-                [
-                    "importance_mean",
-                    "mean_importance",
-                    "importance",
-                    "mean",
-                    "score",
-                ],
+                ["Importancia media", "importance_mean", "mean_importance", "importance", "mean", "score"],
             )
             if feature_column and score_column:
                 top = importance.nlargest(15, score_column).sort_values(score_column)
@@ -711,13 +710,13 @@ def page_model_performance() -> None:
                     template=PLOT_TEMPLATE,
                 )
                 chart.update_layout(height=560, yaxis_title=None)
-                st.plotly_chart(chart, use_container_width=True)
+                st.plotly_chart(chart, width="stretch")
             else:
                 st.info(
                     "Não reconheci automaticamente as colunas de variável e importância. "
                     "A tabela completa está disponível abaixo."
                 )
-            st.dataframe(importance, use_container_width=True, hide_index=True)
+            st.dataframe(importance, width="stretch", hide_index=True)
             st.download_button(
                 "Baixar importância por permutação",
                 importance.to_csv(index=False).encode("utf-8-sig"),
@@ -768,13 +767,13 @@ def page_model_performance() -> None:
                     line={"dash": "dash", "color": "gray"},
                 )
                 chart.update_layout(height=480)
-                st.plotly_chart(chart, use_container_width=True)
+                st.plotly_chart(chart, width="stretch")
             else:
                 st.info(
                     "Não reconheci automaticamente as colunas de valores reais e previstos. "
                     "A tabela completa está disponível abaixo."
                 )
-            st.dataframe(predictions.head(100), use_container_width=True, hide_index=True)
+            st.dataframe(predictions.head(100), width="stretch", hide_index=True)
             st.download_button(
                 "Baixar previsões do conjunto de teste",
                 predictions.to_csv(index=False).encode("utf-8-sig"),
@@ -792,7 +791,7 @@ def page_model_performance() -> None:
         if outliers.empty:
             st.info("`outlier_sensitivity.csv` não foi encontrado ou está vazio.")
         else:
-            st.dataframe(outliers, use_container_width=True, hide_index=True)
+            st.dataframe(outliers, width="stretch", hide_index=True)
             st.download_button(
                 "Baixar análise de outliers",
                 outliers.to_csv(index=False).encode("utf-8-sig"),
@@ -837,7 +836,7 @@ def main() -> None:
             "de imóveis do Ames Housing Dataset."
         )
         st.caption("Valores monetários apresentados em dólares americanos (US$).")
-        if st.button("Atualizar dados do dashboard", use_container_width=True):
+        if st.button("Atualizar dados do dashboard", width="stretch"):
             st.cache_data.clear()
             st.rerun()
 

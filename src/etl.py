@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import argparse
 from pathlib import Path
-from typing import Any
+from typing import Any, Mapping
 
 import numpy as np
 import pandas as pd
@@ -95,7 +95,7 @@ QUALITY_COLUMNS = {
 }
 
 INTEGER_COLUMNS = {
-    "classe_imovel", "area_lote_sqft", "ano_construcao", "ano_reforma",
+    "classe_imovel", "area_lote_sqft", "qualidade_geral", "condicao_geral", "ano_construcao", "ano_reforma",
     "area_acabada_porao_1", "area_acabada_porao_2", "area_porao_nao_acabada",
     "area_total_porao", "area_primeiro_piso", "area_segundo_piso",
     "area_acabamento_baixa_qualidade", "area_utilizada_acima_solo",
@@ -170,8 +170,8 @@ def load_raw_dataset(
         )
     return df, path
 
-def _get_value(row: pd.Series, source_column: str) -> Any:
-    if source_column not in row.index:
+def _get_value(row: Mapping[str, Any] | pd.Series, source_column: str) -> Any:
+    if source_column not in row:
         return None
     value = row[source_column]
     if pd.isna(value):
@@ -222,7 +222,7 @@ def _source_property_id(df: pd.DataFrame) -> pd.Series:
             return ids.astype("int64")
     return pd.Series(np.arange(1, len(df) + 1), index=df.index, dtype="int64")
 
-def _mapped_values(row: pd.Series, mapping: dict[str, str]) -> dict[str, Any]:
+def _mapped_values(row: Mapping[str, Any] | pd.Series, mapping: dict[str, str]) -> dict[str, Any]:
     result: dict[str, Any] = {}
     for target_column, source_column in mapping.items():
         value = _get_value(row, source_column)
@@ -264,6 +264,7 @@ def load_into_database(
     source[settings.target] = pd.to_numeric(source[settings.target], errors="coerce")
     source = source.dropna(subset=[settings.target])
     source = source.loc[source[settings.target] > 0].copy()
+    
     if source.empty:
         raise ValueError("Nao ha vendas validas para carregar no banco.")
 
@@ -274,10 +275,6 @@ def load_into_database(
             for value in source["Neighborhood"].tolist()
         }
     )
-
-    location_columns = list(LOCATION_COLUMNS)
-    property_columns = list(PROPERTY_COLUMNS)
-    quality_columns = list(QUALITY_COLUMNS)
 
     with engine.begin() as connection:
         if replace_existing:
@@ -293,74 +290,31 @@ def load_into_database(
             ),
             [{"nome_bairro": name} for name in neighborhoods],
         )
+        bairro_lookup = {
+            name: bairro_id
+            for bairro_id, name in connection.execute(
+                text("SELECT bairro_id, nome_bairro FROM bairros")
+            ).all()
+        }
 
-        bairro_rows = connection.execute(
-            text("SELECT bairro_id, nome_bairro FROM bairros")
-        ).all()
-        bairro_lookup = {name: bairro_id for bairro_id, name in bairro_rows}
+        rows = build_insert_rows(source, bairro_lookup)
 
-        location_insert_sql = text(
-            "INSERT INTO localizacao (bairro_id, "
-            + ", ".join(location_columns)
-            + ") VALUES (:bairro_id, "
-            + ", ".join(f":{column}" for column in location_columns)
-            + ") RETURNING localizacao_id"
-        )
-        property_insert_sql = text(
-            "INSERT INTO imoveis (imovel_id, localizacao_id, "
-            + ", ".join(property_columns)
-            + ") VALUES (:imovel_id, :localizacao_id, "
-            + ", ".join(f":{column}" for column in property_columns)
-            + ")"
-        )
-        quality_insert_sql = text(
-            "INSERT INTO qualidade_estrutura (imovel_id, "
-            + ", ".join(quality_columns)
-            + ") VALUES (:imovel_id, "
-            + ", ".join(f":{column}" for column in quality_columns)
-            + ")"
-        )
-        sale_insert_sql = text(
-            "INSERT INTO vendas (imovel_id, mes_venda, ano_venda, "
-            "tipo_venda, condicao_venda, preco_venda) "
-            "VALUES (:imovel_id, :mes_venda, :ano_venda, :tipo_venda, "
-            ":condicao_venda, :preco_venda)"
-        )
+        _insert_in_batches(connection, "localizacao", LOCATION_TABLE_COLUMNS,
+                           rows["localizacao"], "localizacao_id")
+        _insert_in_batches(connection, "imoveis", PROPERTY_TABLE_COLUMNS,
+                           rows["imoveis"], "imovel_id")
+        _insert_in_batches(connection, "qualidade_estrutura", QUALITY_TABLE_COLUMNS,
+                           rows["qualidade_estrutura"], "imovel_id")
+        _insert_in_batches(connection, "vendas", SALE_TABLE_COLUMNS,
+                           rows["vendas"], "imovel_id")
 
-        for _, row in source.iterrows():
-            property_id = int(row["_imovel_id"])
-            neighborhood = _text(_get_value(row, "Neighborhood")) or "Unknown"
-
-            location_values = _mapped_values(row, LOCATION_COLUMNS)
-            location_values["bairro_id"] = bairro_lookup[neighborhood]
-            location_id = connection.execute(
-                location_insert_sql, location_values
-            ).scalar_one()
-
-            property_values = _mapped_values(row, PROPERTY_COLUMNS)
-            property_values.update(
-                {"imovel_id": property_id, "localizacao_id": location_id}
+        connection.execute(
+            text(
+                "SELECT setval(pg_get_serial_sequence('localizacao', 'localizacao_id'), "
+                "COALESCE((SELECT MAX(localizacao_id) FROM localizacao), 1), "
+                "(SELECT COUNT(*) > 0 FROM localizacao))"
             )
-            connection.execute(property_insert_sql, property_values)
-
-            quality_values = _mapped_values(row, QUALITY_COLUMNS)
-            quality_values["imovel_id"] = property_id
-            connection.execute(quality_insert_sql, quality_values)
-
-            month = _number(_get_value(row, "Mo Sold"), integer=True)
-            year = _number(_get_value(row, "Yr Sold"), integer=True)
-            price = _number(_get_value(row, settings.target))
-            connection.execute(
-                sale_insert_sql,
-                {
-                    "imovel_id": property_id,
-                    "mes_venda": month,
-                    "ano_venda": year,
-                    "tipo_venda": _text(_get_value(row, "Sale Type")),
-                    "condicao_venda": _text(_get_value(row, "Sale Condition")),
-                    "preco_venda": price,
-                },
-            )
+        )
 
     return len(source)
 
@@ -397,6 +351,68 @@ def run_etl(
         }
     finally:
         engine.dispose()
+
+BATCH_SIZE = 1000
+
+LOCATION_TABLE_COLUMNS = ["localizacao_id", "bairro_id", *LOCATION_COLUMNS]
+PROPERTY_TABLE_COLUMNS = ["imovel_id", "localizacao_id", *PROPERTY_COLUMNS]
+QUALITY_TABLE_COLUMNS = ["imovel_id", *QUALITY_COLUMNS]
+SALE_TABLE_COLUMNS = [
+    "imovel_id", "mes_venda", "ano_venda",
+    "tipo_venda", "condicao_venda", "preco_venda",
+]
+
+def build_insert_rows(
+    source: pd.DataFrame, bairro_lookup: dict[str, int]
+) -> dict[str, list[dict[str, Any]]]:
+    """Monta, em memória, as linhas de cada tabela (sem tocar no banco)."""
+    rows: dict[str, list[dict[str, Any]]] = {
+        "localizacao": [], "imoveis": [], "qualidade_estrutura": [], "vendas": [],
+    }
+    for record in source.to_dict("records"):
+        property_id = int(record["_imovel_id"])
+        neighborhood = _text(_get_value(record, "Neighborhood")) or "Unknown"
+
+        location = _mapped_values(record, LOCATION_COLUMNS)
+        location.update(
+            {"localizacao_id": property_id, "bairro_id": bairro_lookup[neighborhood]}
+        )
+        rows["localizacao"].append(location)
+
+        prop = _mapped_values(record, PROPERTY_COLUMNS)
+        prop.update({"imovel_id": property_id, "localizacao_id": property_id})
+        rows["imoveis"].append(prop)
+
+        quality = _mapped_values(record, QUALITY_COLUMNS)
+        quality["imovel_id"] = property_id
+        rows["qualidade_estrutura"].append(quality)
+
+        rows["vendas"].append(
+            {
+                "imovel_id": property_id,
+                "mes_venda": _number(_get_value(record, "Mo Sold"), integer=True),
+                "ano_venda": _number(_get_value(record, "Yr Sold"), integer=True),
+                "tipo_venda": _text(_get_value(record, "Sale Type")),
+                "condicao_venda": _text(_get_value(record, "Sale Condition")),
+                "preco_venda": _number(_get_value(record, settings.target)),
+            }
+        )
+    return rows
+
+def _insert_in_batches(
+    connection,
+    table: str,
+    columns: list[str],
+    rows: list[dict[str, Any]],
+    conflict_column: str,
+) -> None:
+    statement = text(
+        f"INSERT INTO {table} ({', '.join(columns)}) "
+        f"VALUES ({', '.join(f':{column}' for column in columns)}) "
+        f"ON CONFLICT ({conflict_column}) DO NOTHING"
+    )
+    for start in range(0, len(rows), BATCH_SIZE):
+        connection.execute(statement, rows[start : start + BATCH_SIZE])
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="ETL do Ames Housing para PostgreSQL")
