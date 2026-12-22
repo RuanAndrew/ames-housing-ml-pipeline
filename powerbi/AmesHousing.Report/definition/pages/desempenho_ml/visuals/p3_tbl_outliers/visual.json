@@ -1,0 +1,97 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.7.0/schema.json",
+  "name": "p3_tbl_outliers",
+  "position": {
+    "x": 912,
+    "y": 448,
+    "z": 10,
+    "height": 256,
+    "width": 352,
+    "tabOrder": 10
+  },
+  "visual": {
+    "visualType": "tableEx",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "ml_sensibilidade_outliers"
+                    }
+                  },
+                  "Property": "fold"
+                }
+              },
+              "queryRef": "ml_sensibilidade_outliers.fold"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "ml_sensibilidade_outliers"
+                    }
+                  },
+                  "Property": "removidos_no_treino"
+                }
+              },
+              "queryRef": "ml_sensibilidade_outliers.removidos_no_treino"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "ml_sensibilidade_outliers"
+                    }
+                  },
+                  "Property": "rmse_todos_validacao_completa"
+                }
+              },
+              "queryRef": "ml_sensibilidade_outliers.rmse_todos_validacao_completa"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "ml_sensibilidade_outliers"
+                    }
+                  },
+                  "Property": "rmse_filtrado_validacao_completa"
+                }
+              },
+              "queryRef": "ml_sensibilidade_outliers.rmse_filtrado_validacao_completa"
+            }
+          ]
+        }
+      }
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Sensibilidade a outliers (Gr Liv Area > 4.000)'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

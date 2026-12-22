@@ -51,6 +51,16 @@ O treinamento grava artefatos em `artifacts/`:
 
 O dashboard não deve conter lógica de treinamento duplicada. A inferência permanece em `src/predict.py`; o acesso ao banco é feito com SQLAlchemy e as consultas são definidas no código da aplicação.
 
+### 5. Camada complementar de Power BI
+
+O projeto também inclui uma integração complementar em Power BI (`.pbip` com TMDL e PBIR):
+
+- `sql/powerbi.sql`: views estrela somente leitura (`vw_pbi_dim_bairros`, `vw_pbi_dim_localizacao`, `vw_pbi_dim_calendario`, `vw_pbi_fato_vendas`);
+- `src/export_powerbi.py`: exporta tabelas de mercado (via PostgreSQL ou CSV bruto) e tabelas derivadas de `artifacts/` para `data/powerbi/`;
+- `powerbi/AmesHousing.pbip`: modelo semântico TMDL (com parâmetro `DataSourceMode` para alternar entre CSV e PostgreSQL) e relatório PBIR com 3 páginas (`visao_geral`, `bairros_caracteristicas`, `desempenho_ml`).
+
+Detalhes de configuração e dicionário de medidas DAX estão em [`docs/POWERBI.md`](POWERBI.md).
+
 ## Contratos importantes
 
 ### Contrato de features

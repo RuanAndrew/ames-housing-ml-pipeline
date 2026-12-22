@@ -1,0 +1,109 @@
+// Catálogo de medidas DAX do modelo semântico AmesHousing (_Medidas)
+// Estas mesmas medidas já estão definidas em:
+//   powerbi/AmesHousing.SemanticModel/definition/tables/_Medidas.tmdl
+
+// --- Pasta: Mercado ---
+
+Total de Vendas =
+COUNTROWS(fato_vendas)
+
+Volume Financeiro Total =
+SUM(fato_vendas[preco_venda])
+
+Preco Medio =
+AVERAGE(fato_vendas[preco_venda])
+
+Preco Mediano =
+MEDIAN(fato_vendas[preco_venda])
+
+Preco Medio por Sq Ft =
+AVERAGE(fato_vendas[preco_por_sqft])
+
+Qualidade Media =
+AVERAGE(fato_vendas[qualidade_geral])
+
+Area Habitavel Media =
+AVERAGE(fato_vendas[area_utilizada_acima_solo])
+
+Idade Media da Casa =
+AVERAGE(fato_vendas[idade_casa])
+
+// --- Pasta: Reformas ---
+
+Total Imoveis Reformados =
+CALCULATE(
+    COUNTROWS(fato_vendas),
+    fato_vendas[foi_reformado] = TRUE()
+)
+
+Pct Imoveis Reformados =
+DIVIDE([Total Imoveis Reformados], [Total de Vendas], 0)
+
+Preco Medio Reformados =
+CALCULATE(
+    [Preco Medio],
+    fato_vendas[foi_reformado] = TRUE()
+)
+
+Preco Medio Nao Reformados =
+CALCULATE(
+    [Preco Medio],
+    fato_vendas[foi_reformado] = FALSE()
+)
+
+// --- Pasta: Bairros e Qualidade ---
+
+Ranking Bairro Preco Medio =
+RANKX(ALLSELECTED(dim_bairros[bairro]), [Preco Medio], , DESC, Dense)
+
+Diferenca Pct vs Media Geral =
+VAR MediaGeral = CALCULATE([Preco Medio], ALL(fato_vendas))
+RETURN
+    DIVIDE([Preco Medio] - MediaGeral, MediaGeral, 0)
+
+// --- Pasta: Temporal ---
+
+Preco Medio Mes Anterior =
+CALCULATE(
+    [Preco Medio],
+    PREVIOUSMONTH(dim_calendario[data_referencia])
+)
+
+Variacao Mensal Preco Medio =
+VAR Anterior = [Preco Medio Mes Anterior]
+RETURN
+    IF(NOT ISBLANK(Anterior), DIVIDE([Preco Medio] - Anterior, Anterior))
+
+// --- Pasta: Machine Learning ---
+
+RMSE Teste Selecionado =
+CALCULATE(MAX(ml_metricas[rmse]), ml_metricas[papel] = "Selecionado")
+
+MAE Teste Selecionado =
+CALCULATE(MAX(ml_metricas[mae]), ml_metricas[papel] = "Selecionado")
+
+R2 Teste Selecionado =
+CALCULATE(MAX(ml_metricas[r2]), ml_metricas[papel] = "Selecionado")
+
+Raio Faixa Empirica q90 =
+CALCULATE(MAX(ml_metricas[raio_erro_q90]), ml_metricas[papel] = "Selecionado")
+
+Reducao RMSE vs Baseline =
+DIVIDE(
+    CALCULATE(
+        MAX(ml_metricas[reducao_rmse_vs_baseline_pct]),
+        ml_metricas[papel] = "Selecionado"
+    ),
+    100,
+    0
+)
+
+Cobertura Faixa q90 Holdout =
+DIVIDE(
+    CALCULATE(
+        COUNTROWS(ml_previsoes_teste),
+        ml_previsoes_teste[dentro_faixa_q90] = TRUE()
+    ),
+    COUNTROWS(ml_previsoes_teste),
+    0
+)

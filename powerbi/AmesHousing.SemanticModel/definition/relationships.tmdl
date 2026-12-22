@@ -1,0 +1,13 @@
+relationship 20000001-0000-4000-8000-000000000001
+	fromColumn: fato_vendas.bairro_id
+	toColumn: dim_bairros.bairro_id
+
+relationship 20000001-0000-4000-8000-000000000002
+	fromColumn: fato_vendas.data_referencia
+	toColumn: dim_calendario.data_referencia
+
+relationship 20000001-0000-4000-8000-000000000003
+	crossFilteringBehavior: bothDirections
+	toCardinality: one
+	fromColumn: fato_vendas.imovel_id
+	toColumn: dim_localizacao.imovel_id

@@ -1,0 +1,89 @@
+table ml_previsoes_teste
+	lineageTag: 30000008-0000-4000-8000-000000000001
+
+	column indice_registro
+		dataType: int64
+		isKey
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: indice_registro
+		lineageTag: 30000008-0001-4000-8000-000000000001
+
+	column valor_real
+		dataType: double
+		formatString: "$#,##0"
+		summarizeBy: none
+		sourceColumn: valor_real
+		lineageTag: 30000008-0001-4000-8000-000000000002
+
+	column valor_previsto
+		dataType: double
+		formatString: "$#,##0"
+		summarizeBy: none
+		sourceColumn: valor_previsto
+		lineageTag: 30000008-0001-4000-8000-000000000003
+
+	column residuo
+		dataType: double
+		formatString: "$#,##0"
+		summarizeBy: average
+		sourceColumn: residuo
+		lineageTag: 30000008-0001-4000-8000-000000000004
+
+	column erro_absoluto
+		dataType: double
+		formatString: "$#,##0"
+		summarizeBy: average
+		sourceColumn: erro_absoluto
+		lineageTag: 30000008-0001-4000-8000-000000000005
+
+	column erro_percentual
+		dataType: double
+		formatString: 0.00"%"
+		summarizeBy: average
+		sourceColumn: erro_percentual
+		lineageTag: 30000008-0001-4000-8000-000000000006
+
+	column limite_inferior_q90
+		dataType: double
+		formatString: "$#,##0"
+		summarizeBy: none
+		sourceColumn: limite_inferior_q90
+		lineageTag: 30000008-0001-4000-8000-000000000007
+
+	column limite_superior_q90
+		dataType: double
+		formatString: "$#,##0"
+		summarizeBy: none
+		sourceColumn: limite_superior_q90
+		lineageTag: 30000008-0001-4000-8000-000000000008
+
+	column dentro_faixa_q90
+		dataType: boolean
+		summarizeBy: none
+		sourceColumn: dentro_faixa_q90
+		lineageTag: 30000008-0001-4000-8000-000000000009
+
+	partition ml_previsoes_teste = m
+		mode: import
+		source =
+			let
+				CsvRaw = Csv.Document(File.Contents(CsvFolderPath & "\ml_previsoes_teste.csv"), [Delimiter=",", Columns=9, Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+				Headers = Table.PromoteHeaders(CsvRaw, [PromoteAllScalars=true]),
+				Tipado = Table.TransformColumnTypes(
+					Headers,
+					{
+						{"indice_registro", Int64.Type},
+						{"valor_real", type number},
+						{"valor_previsto", type number},
+						{"residuo", type number},
+						{"erro_absoluto", type number},
+						{"erro_percentual", type number},
+						{"limite_inferior_q90", type number},
+						{"limite_superior_q90", type number},
+						{"dentro_faixa_q90", type logical}
+					},
+					"en-US"
+				)
+			in
+				Tipado

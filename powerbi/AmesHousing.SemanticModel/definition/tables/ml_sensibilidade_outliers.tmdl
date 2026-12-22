@@ -1,0 +1,65 @@
+table ml_sensibilidade_outliers
+	lineageTag: 30000009-0000-4000-8000-000000000001
+
+	column fold
+		dataType: int64
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: fold
+		lineageTag: 30000009-0001-4000-8000-000000000001
+
+	column removidos_no_treino
+		dataType: int64
+		formatString: 0
+		summarizeBy: sum
+		sourceColumn: removidos_no_treino
+		lineageTag: 30000009-0001-4000-8000-000000000002
+
+	column rmse_todos_validacao_completa
+		dataType: double
+		formatString: "$#,##0.00"
+		summarizeBy: average
+		sourceColumn: rmse_todos_validacao_completa
+		lineageTag: 30000009-0001-4000-8000-000000000003
+
+	column rmse_filtrado_validacao_completa
+		dataType: double
+		formatString: "$#,##0.00"
+		summarizeBy: average
+		sourceColumn: rmse_filtrado_validacao_completa
+		lineageTag: 30000009-0001-4000-8000-000000000004
+
+	column rmse_todos_validacao_sem_extremos
+		dataType: double
+		formatString: "$#,##0.00"
+		summarizeBy: average
+		sourceColumn: rmse_todos_validacao_sem_extremos
+		lineageTag: 30000009-0001-4000-8000-000000000005
+
+	column rmse_filtrado_validacao_sem_extremos
+		dataType: double
+		formatString: "$#,##0.00"
+		summarizeBy: average
+		sourceColumn: rmse_filtrado_validacao_sem_extremos
+		lineageTag: 30000009-0001-4000-8000-000000000006
+
+	partition ml_sensibilidade_outliers = m
+		mode: import
+		source =
+			let
+				CsvRaw = Csv.Document(File.Contents(CsvFolderPath & "\ml_sensibilidade_outliers.csv"), [Delimiter=",", Columns=6, Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+				Headers = Table.PromoteHeaders(CsvRaw, [PromoteAllScalars=true]),
+				Tipado = Table.TransformColumnTypes(
+					Headers,
+					{
+						{"fold", Int64.Type},
+						{"removidos_no_treino", Int64.Type},
+						{"rmse_todos_validacao_completa", type number},
+						{"rmse_filtrado_validacao_completa", type number},
+						{"rmse_todos_validacao_sem_extremos", type number},
+						{"rmse_filtrado_validacao_sem_extremos", type number}
+					},
+					"en-US"
+				)
+			in
+				Tipado

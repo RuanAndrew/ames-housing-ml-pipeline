@@ -1,0 +1,36 @@
+table dim_bairros
+	lineageTag: 30000001-0000-4000-8000-000000000001
+
+	column bairro_id
+		dataType: int64
+		isKey
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: bairro_id
+		lineageTag: 30000001-0001-4000-8000-000000000001
+
+	column bairro
+		dataType: string
+		summarizeBy: none
+		sourceColumn: bairro
+		lineageTag: 30000001-0001-4000-8000-000000000002
+
+	partition dim_bairros = m
+		mode: import
+		source =
+			let
+				Fonte = if DataSourceMode = "PostgreSQL" then
+					let
+						Db = PostgreSQL.Database(PgServer, PgDatabase),
+						Tabela = Db{[Schema="public", Item="vw_pbi_dim_bairros"]}[Data]
+					in
+						Tabela
+				else
+					let
+						CsvRaw = Csv.Document(File.Contents(CsvFolderPath & "\dim_bairros.csv"), [Delimiter=",", Columns=2, Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+						Headers = Table.PromoteHeaders(CsvRaw, [PromoteAllScalars=true])
+					in
+						Headers,
+				Tipado = Table.TransformColumnTypes(Fonte, {{"bairro_id", Int64.Type}, {"bairro", type text}}, "en-US")
+			in
+				Tipado

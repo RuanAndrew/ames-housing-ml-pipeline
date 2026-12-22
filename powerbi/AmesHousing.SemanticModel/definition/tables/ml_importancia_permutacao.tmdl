@@ -1,0 +1,49 @@
+table ml_importancia_permutacao
+	lineageTag: 30000007-0000-4000-8000-000000000001
+
+	column ranking
+		dataType: int64
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: ranking
+		lineageTag: 30000007-0001-4000-8000-000000000001
+
+	column atributo
+		dataType: string
+		summarizeBy: none
+		sourceColumn: atributo
+		sortByColumn: ranking
+		lineageTag: 30000007-0001-4000-8000-000000000002
+
+	column importancia_media
+		dataType: double
+		formatString: #,##0.00
+		summarizeBy: average
+		sourceColumn: importancia_media
+		lineageTag: 30000007-0001-4000-8000-000000000003
+
+	column desvio_padrao
+		dataType: double
+		formatString: #,##0.00
+		summarizeBy: average
+		sourceColumn: desvio_padrao
+		lineageTag: 30000007-0001-4000-8000-000000000004
+
+	partition ml_importancia_permutacao = m
+		mode: import
+		source =
+			let
+				CsvRaw = Csv.Document(File.Contents(CsvFolderPath & "\ml_importancia_permutacao.csv"), [Delimiter=",", Columns=4, Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+				Headers = Table.PromoteHeaders(CsvRaw, [PromoteAllScalars=true]),
+				Tipado = Table.TransformColumnTypes(
+					Headers,
+					{
+						{"ranking", Int64.Type},
+						{"atributo", type text},
+						{"importancia_media", type number},
+						{"desvio_padrao", type number}
+					},
+					"en-US"
+				)
+			in
+				Tipado

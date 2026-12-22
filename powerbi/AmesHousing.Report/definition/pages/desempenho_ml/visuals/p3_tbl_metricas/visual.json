@@ -1,0 +1,110 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.7.0/schema.json",
+  "name": "p3_tbl_metricas",
+  "position": {
+    "x": 528,
+    "y": 448,
+    "z": 9,
+    "height": 256,
+    "width": 368,
+    "tabOrder": 9
+  },
+  "visual": {
+    "visualType": "tableEx",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "ml_metricas"
+                    }
+                  },
+                  "Property": "modelo"
+                }
+              },
+              "queryRef": "ml_metricas.modelo"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "ml_metricas"
+                    }
+                  },
+                  "Property": "papel"
+                }
+              },
+              "queryRef": "ml_metricas.papel"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "ml_metricas"
+                    }
+                  },
+                  "Property": "rmse"
+                }
+              },
+              "queryRef": "ml_metricas.rmse"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "ml_metricas"
+                    }
+                  },
+                  "Property": "mae"
+                }
+              },
+              "queryRef": "ml_metricas.mae"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "ml_metricas"
+                    }
+                  },
+                  "Property": "r2"
+                }
+              },
+              "queryRef": "ml_metricas.r2"
+            }
+          ]
+        }
+      }
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Modelo selecionado vs baseline'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

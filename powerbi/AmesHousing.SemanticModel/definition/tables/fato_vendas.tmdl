@@ -1,0 +1,271 @@
+table fato_vendas
+	lineageTag: 30000004-0000-4000-8000-000000000001
+
+	column venda_id
+		dataType: int64
+		isKey
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: venda_id
+		lineageTag: 30000004-0001-4000-8000-000000000001
+
+	column imovel_id
+		dataType: int64
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: imovel_id
+		lineageTag: 30000004-0001-4000-8000-000000000002
+
+	column bairro_id
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: bairro_id
+		lineageTag: 30000004-0001-4000-8000-000000000003
+
+	column data_referencia
+		dataType: dateTime
+		isHidden
+		formatString: yyyy-mm-dd
+		summarizeBy: none
+		sourceColumn: data_referencia
+		lineageTag: 30000004-0001-4000-8000-000000000004
+
+	column ano_venda
+		dataType: int64
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: ano_venda
+		lineageTag: 30000004-0001-4000-8000-000000000005
+
+	column mes_venda
+		dataType: int64
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: mes_venda
+		lineageTag: 30000004-0001-4000-8000-000000000006
+
+	column tipo_venda
+		dataType: string
+		summarizeBy: none
+		sourceColumn: tipo_venda
+		lineageTag: 30000004-0001-4000-8000-000000000007
+
+	column condicao_venda
+		dataType: string
+		summarizeBy: none
+		sourceColumn: condicao_venda
+		lineageTag: 30000004-0001-4000-8000-000000000008
+
+	column preco_venda
+		dataType: double
+		formatString: "$#,##0"
+		summarizeBy: sum
+		sourceColumn: preco_venda
+		lineageTag: 30000004-0001-4000-8000-000000000009
+
+	column classe_imovel
+		dataType: int64
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: classe_imovel
+		lineageTag: 30000004-0001-4000-8000-000000000010
+
+	column area_lote_sqft
+		dataType: int64
+		formatString: #,##0
+		summarizeBy: average
+		sourceColumn: area_lote_sqft
+		lineageTag: 30000004-0001-4000-8000-000000000011
+
+	column tipo_edificacao
+		dataType: string
+		summarizeBy: none
+		sourceColumn: tipo_edificacao
+		lineageTag: 30000004-0001-4000-8000-000000000012
+
+	column estilo_casa
+		dataType: string
+		summarizeBy: none
+		sourceColumn: estilo_casa
+		lineageTag: 30000004-0001-4000-8000-000000000013
+
+	column qualidade_geral
+		dataType: int64
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: qualidade_geral
+		lineageTag: 30000004-0001-4000-8000-000000000014
+
+	column condicao_geral
+		dataType: int64
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: condicao_geral
+		lineageTag: 30000004-0001-4000-8000-000000000015
+
+	column ano_construcao
+		dataType: int64
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: ano_construcao
+		lineageTag: 30000004-0001-4000-8000-000000000016
+
+	column ano_reforma
+		dataType: int64
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: ano_reforma
+		lineageTag: 30000004-0001-4000-8000-000000000017
+
+	column foi_reformado
+		dataType: boolean
+		summarizeBy: none
+		sourceColumn: foi_reformado
+		lineageTag: 30000004-0001-4000-8000-000000000018
+
+	column idade_casa
+		dataType: int64
+		formatString: 0
+		summarizeBy: average
+		sourceColumn: idade_casa
+		lineageTag: 30000004-0001-4000-8000-000000000019
+
+	column anos_desde_reforma
+		dataType: int64
+		formatString: 0
+		summarizeBy: average
+		sourceColumn: anos_desde_reforma
+		lineageTag: 30000004-0001-4000-8000-000000000020
+
+	column area_utilizada_acima_solo
+		dataType: int64
+		formatString: #,##0
+		summarizeBy: average
+		sourceColumn: area_utilizada_acima_solo
+		lineageTag: 30000004-0001-4000-8000-000000000021
+
+	column area_total_porao
+		dataType: int64
+		formatString: #,##0
+		summarizeBy: average
+		sourceColumn: area_total_porao
+		lineageTag: 30000004-0001-4000-8000-000000000022
+
+	column area_garagem_sqft
+		dataType: int64
+		formatString: #,##0
+		summarizeBy: average
+		sourceColumn: area_garagem_sqft
+		lineageTag: 30000004-0001-4000-8000-000000000023
+
+	column capacidade_garagem_carros
+		dataType: int64
+		formatString: 0
+		summarizeBy: average
+		sourceColumn: capacidade_garagem_carros
+		lineageTag: 30000004-0001-4000-8000-000000000024
+
+	column quartos_acima_solo
+		dataType: int64
+		formatString: 0
+		summarizeBy: average
+		sourceColumn: quartos_acima_solo
+		lineageTag: 30000004-0001-4000-8000-000000000025
+
+	column banheiros_completos_acima_solo
+		dataType: int64
+		formatString: 0
+		summarizeBy: average
+		sourceColumn: banheiros_completos_acima_solo
+		lineageTag: 30000004-0001-4000-8000-000000000026
+
+	column banheiros_meio_acima_solo
+		dataType: int64
+		formatString: 0
+		summarizeBy: average
+		sourceColumn: banheiros_meio_acima_solo
+		lineageTag: 30000004-0001-4000-8000-000000000027
+
+	column quantidade_lareiras
+		dataType: int64
+		formatString: 0
+		summarizeBy: average
+		sourceColumn: quantidade_lareiras
+		lineageTag: 30000004-0001-4000-8000-000000000028
+
+	column ar_central
+		dataType: boolean
+		summarizeBy: none
+		sourceColumn: ar_central
+		lineageTag: 30000004-0001-4000-8000-000000000029
+
+	column qualidade_cozinha
+		dataType: string
+		summarizeBy: none
+		sourceColumn: qualidade_cozinha
+		lineageTag: 30000004-0001-4000-8000-000000000030
+
+	column preco_por_sqft
+		dataType: double
+		formatString: "$#,##0.00"
+		summarizeBy: average
+		sourceColumn: preco_por_sqft
+		lineageTag: 30000004-0001-4000-8000-000000000031
+
+	partition fato_vendas = m
+		mode: import
+		source =
+			let
+				Fonte = if DataSourceMode = "PostgreSQL" then
+					let
+						Db = PostgreSQL.Database(PgServer, PgDatabase),
+						Tabela = Db{[Schema="public", Item="vw_pbi_fato_vendas"]}[Data]
+					in
+						Tabela
+				else
+					let
+						CsvRaw = Csv.Document(File.Contents(CsvFolderPath & "\fato_vendas.csv"), [Delimiter=",", Columns=31, Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+						Headers = Table.PromoteHeaders(CsvRaw, [PromoteAllScalars=true])
+					in
+						Headers,
+				Tipado = Table.TransformColumnTypes(
+					Fonte,
+					{
+						{"venda_id", Int64.Type},
+						{"imovel_id", Int64.Type},
+						{"bairro_id", Int64.Type},
+						{"data_referencia", type date},
+						{"ano_venda", Int64.Type},
+						{"mes_venda", Int64.Type},
+						{"tipo_venda", type text},
+						{"condicao_venda", type text},
+						{"preco_venda", type number},
+						{"classe_imovel", Int64.Type},
+						{"area_lote_sqft", Int64.Type},
+						{"tipo_edificacao", type text},
+						{"estilo_casa", type text},
+						{"qualidade_geral", Int64.Type},
+						{"condicao_geral", Int64.Type},
+						{"ano_construcao", Int64.Type},
+						{"ano_reforma", Int64.Type},
+						{"foi_reformado", type logical},
+						{"idade_casa", Int64.Type},
+						{"anos_desde_reforma", Int64.Type},
+						{"area_utilizada_acima_solo", Int64.Type},
+						{"area_total_porao", Int64.Type},
+						{"area_garagem_sqft", Int64.Type},
+						{"capacidade_garagem_carros", Int64.Type},
+						{"quartos_acima_solo", Int64.Type},
+						{"banheiros_completos_acima_solo", Int64.Type},
+						{"banheiros_meio_acima_solo", Int64.Type},
+						{"quantidade_lareiras", Int64.Type},
+						{"ar_central", type logical},
+						{"qualidade_cozinha", type text},
+						{"preco_por_sqft", type number}
+					},
+					"en-US"
+				)
+			in
+				Tipado

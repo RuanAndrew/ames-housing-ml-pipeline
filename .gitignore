@@ -241,3 +241,9 @@ artifacts/*
 !artifacts/outlier_sensitivity.csv
 !artifacts/permutation_importance.csv
 !artifacts/test_predictions.csv
+
+# Power BI (CSVs gerados localmente, cache e binários)
+data/powerbi/*
+!data/powerbi/.gitkeep
+powerbi/**/.pbi/
+*.pbix

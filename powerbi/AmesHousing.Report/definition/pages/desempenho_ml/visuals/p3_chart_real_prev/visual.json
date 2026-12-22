@@ -1,0 +1,120 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.7.0/schema.json",
+  "name": "p3_chart_real_prev",
+  "position": {
+    "x": 16,
+    "y": 448,
+    "z": 8,
+    "height": 256,
+    "width": 496,
+    "tabOrder": 8
+  },
+  "visual": {
+    "visualType": "scatterChart",
+    "query": {
+      "queryState": {
+        "Category": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "ml_previsoes_teste"
+                    }
+                  },
+                  "Property": "indice_registro"
+                }
+              },
+              "queryRef": "ml_previsoes_teste.indice_registro",
+              "active": true
+            }
+          ]
+        },
+        "X": {
+          "projections": [
+            {
+              "field": {
+                "Aggregation": {
+                  "Expression": {
+                    "Column": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "ml_previsoes_teste"
+                        }
+                      },
+                      "Property": "valor_real"
+                    }
+                  },
+                  "Function": 1
+                }
+              },
+              "queryRef": "Avg(ml_previsoes_teste.valor_real)"
+            }
+          ]
+        },
+        "Y": {
+          "projections": [
+            {
+              "field": {
+                "Aggregation": {
+                  "Expression": {
+                    "Column": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "ml_previsoes_teste"
+                        }
+                      },
+                      "Property": "valor_previsto"
+                    }
+                  },
+                  "Function": 1
+                }
+              },
+              "queryRef": "Avg(ml_previsoes_teste.valor_previsto)"
+            }
+          ]
+        },
+        "Series": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "ml_previsoes_teste"
+                    }
+                  },
+                  "Property": "dentro_faixa_q90"
+                }
+              },
+              "queryRef": "ml_previsoes_teste.dentro_faixa_q90"
+            }
+          ]
+        }
+      }
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Valores reais vs previstos (holdout)'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

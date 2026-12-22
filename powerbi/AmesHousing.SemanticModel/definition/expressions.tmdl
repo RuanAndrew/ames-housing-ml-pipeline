@@ -1,0 +1,15 @@
+/// Modo de origem dos dados de mercado: "CSV" (offline) ou "PostgreSQL" (direto nas views vw_pbi_*).
+expression DataSourceMode = "CSV" meta [IsParameterQuery=true, List={"CSV", "PostgreSQL"}, DefaultValue="CSV", Type="Text", IsParameterQueryRequired=true]
+	lineageTag: 10000001-0000-4000-8000-000000000001
+
+/// Pasta local contendo os CSVs exportados por: python -m src.export_powerbi
+expression CsvFolderPath = "C:\Projects\ML\ames_housing\data\powerbi" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: 10000001-0000-4000-8000-000000000002
+
+/// Servidor PostgreSQL utilizado quando DataSourceMode = "PostgreSQL".
+expression PgServer = "localhost:5432" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: 10000001-0000-4000-8000-000000000003
+
+/// Nome do banco PostgreSQL utilizado quando DataSourceMode = "PostgreSQL".
+expression PgDatabase = "ames_housing" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: 10000001-0000-4000-8000-000000000004

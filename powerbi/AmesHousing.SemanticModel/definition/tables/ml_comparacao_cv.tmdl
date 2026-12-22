@@ -1,0 +1,55 @@
+table ml_comparacao_cv
+	lineageTag: 30000006-0000-4000-8000-000000000001
+
+	column modelo
+		dataType: string
+		summarizeBy: none
+		sourceColumn: modelo
+		lineageTag: 30000006-0001-4000-8000-000000000001
+
+	column abordagem
+		dataType: string
+		summarizeBy: none
+		sourceColumn: abordagem
+		lineageTag: 30000006-0001-4000-8000-000000000002
+
+	column rmse_medio_cv
+		dataType: double
+		formatString: "$#,##0.00"
+		summarizeBy: average
+		sourceColumn: rmse_medio_cv
+		lineageTag: 30000006-0001-4000-8000-000000000003
+
+	column desvio_padrao
+		dataType: double
+		formatString: "$#,##0.00"
+		summarizeBy: average
+		sourceColumn: desvio_padrao
+		lineageTag: 30000006-0001-4000-8000-000000000004
+
+	column rmse_objetivo_optuna
+		dataType: double
+		formatString: "$#,##0.00"
+		summarizeBy: average
+		sourceColumn: rmse_objetivo_optuna
+		lineageTag: 30000006-0001-4000-8000-000000000005
+
+	partition ml_comparacao_cv = m
+		mode: import
+		source =
+			let
+				CsvRaw = Csv.Document(File.Contents(CsvFolderPath & "\ml_comparacao_cv.csv"), [Delimiter=",", Columns=5, Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+				Headers = Table.PromoteHeaders(CsvRaw, [PromoteAllScalars=true]),
+				Tipado = Table.TransformColumnTypes(
+					Headers,
+					{
+						{"modelo", type text},
+						{"abordagem", type text},
+						{"rmse_medio_cv", type number},
+						{"desvio_padrao", type number},
+						{"rmse_objetivo_optuna", type number}
+					},
+					"en-US"
+				)
+			in
+				Tipado

@@ -66,6 +66,7 @@ Além do dashboard, o projeto inclui visualizações produzidas durante a avalia
 | Banco de dados | PostgreSQL |
 | Acesso ao banco | SQLAlchemy, Psycopg |
 | Aplicação web | Streamlit |
+| Business Intelligence | Power BI (PBIP, TMDL, PBIR, DAX, Power Query M) |
 | Persistência do modelo | Joblib |
 | Testes | Pytest, pytest-cov |
 | Desenvolvimento exploratório | Jupyter Notebook / Google Colab |
@@ -311,11 +312,12 @@ ames_housing/
 ├── app/                     # Aplicação interativa em Streamlit (dashboard.py)
 ├── artifacts/               # Modelo serializado (.joblib), métricas e metadados do experimento
 ├── data/                    # Dados locais (raw/ e processed/ — não versionados)
-├── docs/                    # Documentação aprofundada (ARCHITECTURE.md, TESTING.md)
+├── docs/                    # Documentação aprofundada (ARCHITECTURE.md, POWERBI.md, TESTING.md)
 ├── imgs/                    # Gráficos experimentais e capturas do dashboard
 ├── notebooks/               # Análise exploratória original (.ipynb e .py)
-├── sql/                     # Modelagem relacional (schema.sql) e Views analíticas (analytics.sql)
-├── src/                     # Módulos principais (config, data_processing, etl, evaluation, predict, train)
+├── powerbi/                 # Projeto Power BI (.pbip: TMDL, PBIR, DAX e Power Query M)
+├── sql/                     # Modelagem relacional (schema.sql) e Views analíticas (analytics.sql, powerbi.sql)
+├── src/                     # Módulos principais (config, data_processing, etl, evaluation, export_powerbi, predict, train)
 ├── tests/                   # Testes unitários e de integração com PostgreSQL
 ├── .env.example             # Modelo de variáveis de ambiente
 ├── pytest.ini               # Configuração da suíte de testes
@@ -433,6 +435,21 @@ streamlit run app/dashboard.py
 ```
 
 O Streamlit exibirá no terminal o endereço local da aplicação.
+
+### 6. Preparar e abrir o Power BI (opcional)
+
+O projeto mantém o Streamlit como aplicação principal e oferece um projeto Power BI complementar em `powerbi/AmesHousing.pbip` (3 páginas: Visão Geral do Mercado, Bairros e Características, Desempenho do Modelo ML):
+
+```powershell
+# Opcional: criar as views estrela no PostgreSQL (sql/powerbi.sql)
+# Exportar CSVs de mercado + ML para data/powerbi/
+python -m src.export_powerbi
+
+# Ou apenas os artefatos de ML (sem PostgreSQL nem CSV bruto)
+python -m src.export_powerbi --ml-only
+```
+
+Depois abra `powerbi/AmesHousing.pbip` no Power BI Desktop e clique em **Atualizar**. Consulte [`docs/POWERBI.md`](docs/POWERBI.md) para alternar entre modo CSV e PostgreSQL direto e conferir o catálogo de medidas DAX.
 
 ## Testes automatizados
 

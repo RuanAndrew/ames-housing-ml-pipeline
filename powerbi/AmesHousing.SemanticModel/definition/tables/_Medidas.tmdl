@@ -1,0 +1,163 @@
+table _Medidas
+	lineageTag: 30000010-0000-4000-8000-000000000001
+
+	measure 'Total de Vendas' = COUNTROWS(fato_vendas)
+		formatString: #,##0
+		displayFolder: Mercado
+		lineageTag: 30000010-0001-4000-8000-000000000001
+
+	measure 'Volume Financeiro Total' = SUM(fato_vendas[preco_venda])
+		formatString: "$#,##0"
+		displayFolder: Mercado
+		lineageTag: 30000010-0001-4000-8000-000000000002
+
+	measure 'Preco Medio' = AVERAGE(fato_vendas[preco_venda])
+		formatString: "$#,##0"
+		displayFolder: Mercado
+		lineageTag: 30000010-0001-4000-8000-000000000003
+
+	measure 'Preco Mediano' = MEDIAN(fato_vendas[preco_venda])
+		formatString: "$#,##0"
+		displayFolder: Mercado
+		lineageTag: 30000010-0001-4000-8000-000000000004
+
+	measure 'Preco Medio por Sq Ft' = AVERAGE(fato_vendas[preco_por_sqft])
+		formatString: "$#,##0.00"
+		displayFolder: Mercado
+		lineageTag: 30000010-0001-4000-8000-000000000005
+
+	measure 'Qualidade Media' = AVERAGE(fato_vendas[qualidade_geral])
+		formatString: 0.00
+		displayFolder: Mercado
+		lineageTag: 30000010-0001-4000-8000-000000000006
+
+	measure 'Area Habitavel Media' = AVERAGE(fato_vendas[area_utilizada_acima_solo])
+		formatString: #,##0" sq ft"
+		displayFolder: Mercado
+		lineageTag: 30000010-0001-4000-8000-000000000007
+
+	measure 'Idade Media da Casa' = AVERAGE(fato_vendas[idade_casa])
+		formatString: 0.0" anos"
+		displayFolder: Mercado
+		lineageTag: 30000010-0001-4000-8000-000000000008
+
+	measure 'Total Imoveis Reformados' =
+			CALCULATE(
+				COUNTROWS(fato_vendas),
+				fato_vendas[foi_reformado] = TRUE()
+			)
+		formatString: #,##0
+		displayFolder: Reformas
+		lineageTag: 30000010-0001-4000-8000-000000000009
+
+	measure 'Pct Imoveis Reformados' =
+			DIVIDE([Total Imoveis Reformados], [Total de Vendas], 0)
+		formatString: 0.0%
+		displayFolder: Reformas
+		lineageTag: 30000010-0001-4000-8000-000000000010
+
+	measure 'Preco Medio Reformados' =
+			CALCULATE(
+				[Preco Medio],
+				fato_vendas[foi_reformado] = TRUE()
+			)
+		formatString: "$#,##0"
+		displayFolder: Reformas
+		lineageTag: 30000010-0001-4000-8000-000000000011
+
+	measure 'Preco Medio Nao Reformados' =
+			CALCULATE(
+				[Preco Medio],
+				fato_vendas[foi_reformado] = FALSE()
+			)
+		formatString: "$#,##0"
+		displayFolder: Reformas
+		lineageTag: 30000010-0001-4000-8000-000000000012
+
+	measure 'Ranking Bairro Preco Medio' =
+			RANKX(ALLSELECTED(dim_bairros[bairro]), [Preco Medio], , DESC, Dense)
+		formatString: 0
+		displayFolder: Bairros e Qualidade
+		lineageTag: 30000010-0001-4000-8000-000000000013
+
+	measure 'Diferenca Pct vs Media Geral' =
+			VAR MediaGeral = CALCULATE([Preco Medio], ALL(fato_vendas))
+			RETURN DIVIDE([Preco Medio] - MediaGeral, MediaGeral, 0)
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: Bairros e Qualidade
+		lineageTag: 30000010-0001-4000-8000-000000000014
+
+	measure 'Preco Medio Mes Anterior' =
+			CALCULATE(
+				[Preco Medio],
+				PREVIOUSMONTH(dim_calendario[data_referencia])
+			)
+		formatString: "$#,##0"
+		displayFolder: Temporal
+		lineageTag: 30000010-0001-4000-8000-000000000015
+
+	measure 'Variacao Mensal Preco Medio' =
+			VAR Anterior = [Preco Medio Mes Anterior]
+			RETURN IF(NOT ISBLANK(Anterior), DIVIDE([Preco Medio] - Anterior, Anterior))
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: Temporal
+		lineageTag: 30000010-0001-4000-8000-000000000016
+
+	measure 'RMSE Teste Selecionado' =
+			CALCULATE(MAX(ml_metricas[rmse]), ml_metricas[papel] = "Selecionado")
+		formatString: "$#,##0"
+		displayFolder: Machine Learning
+		lineageTag: 30000010-0001-4000-8000-000000000017
+
+	measure 'MAE Teste Selecionado' =
+			CALCULATE(MAX(ml_metricas[mae]), ml_metricas[papel] = "Selecionado")
+		formatString: "$#,##0"
+		displayFolder: Machine Learning
+		lineageTag: 30000010-0001-4000-8000-000000000018
+
+	measure 'R2 Teste Selecionado' =
+			CALCULATE(MAX(ml_metricas[r2]), ml_metricas[papel] = "Selecionado")
+		formatString: 0.0000
+		displayFolder: Machine Learning
+		lineageTag: 30000010-0001-4000-8000-000000000019
+
+	measure 'Raio Faixa Empirica q90' =
+			CALCULATE(MAX(ml_metricas[raio_erro_q90]), ml_metricas[papel] = "Selecionado")
+		formatString: "$#,##0"
+		displayFolder: Machine Learning
+		lineageTag: 30000010-0001-4000-8000-000000000020
+
+	measure 'Reducao RMSE vs Baseline' =
+			DIVIDE(
+				CALCULATE(MAX(ml_metricas[reducao_rmse_vs_baseline_pct]), ml_metricas[papel] = "Selecionado"),
+				100,
+				0
+			)
+		formatString: 0.0%
+		displayFolder: Machine Learning
+		lineageTag: 30000010-0001-4000-8000-000000000021
+
+	measure 'Cobertura Faixa q90 Holdout' =
+			DIVIDE(
+				CALCULATE(COUNTROWS(ml_previsoes_teste), ml_previsoes_teste[dentro_faixa_q90] = TRUE()),
+				COUNTROWS(ml_previsoes_teste),
+				0
+			)
+		formatString: 0.0%
+		displayFolder: Machine Learning
+		lineageTag: 30000010-0001-4000-8000-000000000022
+
+	column _placeholder
+		dataType: string
+		isHidden
+		summarizeBy: none
+		sourceColumn: _placeholder
+		lineageTag: 30000010-0002-4000-8000-000000000001
+
+	partition _Medidas = m
+		mode: import
+		source =
+			let
+				Tabela = #table(type table [_placeholder = text], {})
+			in
+				Tabela

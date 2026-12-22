@@ -1,0 +1,94 @@
+table dim_calendario
+	lineageTag: 30000003-0000-4000-8000-000000000001
+	dataCategory: Time
+
+	column data_referencia
+		dataType: dateTime
+		isKey
+		formatString: yyyy-mm-dd
+		summarizeBy: none
+		sourceColumn: data_referencia
+		lineageTag: 30000003-0001-4000-8000-000000000001
+
+	column ano
+		dataType: int64
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: ano
+		lineageTag: 30000003-0001-4000-8000-000000000002
+
+	column trimestre
+		dataType: int64
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: trimestre
+		lineageTag: 30000003-0001-4000-8000-000000000003
+
+	column mes_numero
+		dataType: int64
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: mes_numero
+		lineageTag: 30000003-0001-4000-8000-000000000004
+
+	column mes_nome
+		dataType: string
+		summarizeBy: none
+		sourceColumn: mes_nome
+		sortByColumn: mes_numero
+		lineageTag: 30000003-0001-4000-8000-000000000005
+
+	column ano_mes
+		dataType: string
+		summarizeBy: none
+		sourceColumn: ano_mes
+		sortByColumn: ano_mes_ordem
+		lineageTag: 30000003-0001-4000-8000-000000000006
+
+	column ano_mes_ordem
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: ano_mes_ordem
+		lineageTag: 30000003-0001-4000-8000-000000000007
+
+	column trimestre_label
+		dataType: string
+		summarizeBy: none
+		sourceColumn: trimestre_label
+		sortByColumn: trimestre
+		lineageTag: 30000003-0001-4000-8000-000000000008
+
+	partition dim_calendario = m
+		mode: import
+		source =
+			let
+				Fonte = if DataSourceMode = "PostgreSQL" then
+					let
+						Db = PostgreSQL.Database(PgServer, PgDatabase),
+						Tabela = Db{[Schema="public", Item="vw_pbi_dim_calendario"]}[Data]
+					in
+						Tabela
+				else
+					let
+						CsvRaw = Csv.Document(File.Contents(CsvFolderPath & "\dim_calendario.csv"), [Delimiter=",", Columns=8, Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+						Headers = Table.PromoteHeaders(CsvRaw, [PromoteAllScalars=true])
+					in
+						Headers,
+				Tipado = Table.TransformColumnTypes(
+					Fonte,
+					{
+						{"data_referencia", type date},
+						{"ano", Int64.Type},
+						{"trimestre", Int64.Type},
+						{"mes_numero", Int64.Type},
+						{"mes_nome", type text},
+						{"ano_mes", type text},
+						{"ano_mes_ordem", Int64.Type},
+						{"trimestre_label", type text}
+					},
+					"en-US"
+				)
+			in
+				Tipado

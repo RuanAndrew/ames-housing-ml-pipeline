@@ -1,0 +1,131 @@
+table dim_localizacao
+	lineageTag: 30000002-0000-4000-8000-000000000001
+
+	column imovel_id
+		dataType: int64
+		isKey
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: imovel_id
+		lineageTag: 30000002-0001-4000-8000-000000000001
+
+	column localizacao_id
+		dataType: int64
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: localizacao_id
+		lineageTag: 30000002-0001-4000-8000-000000000002
+
+	column bairro_id
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: bairro_id
+		lineageTag: 30000002-0001-4000-8000-000000000003
+
+	column bairro
+		dataType: string
+		isHidden
+		summarizeBy: none
+		sourceColumn: bairro
+		lineageTag: 30000002-0001-4000-8000-000000000004
+
+	column zoneamento
+		dataType: string
+		summarizeBy: none
+		sourceColumn: zoneamento
+		lineageTag: 30000002-0001-4000-8000-000000000005
+
+	column tipo_rua
+		dataType: string
+		summarizeBy: none
+		sourceColumn: tipo_rua
+		lineageTag: 30000002-0001-4000-8000-000000000006
+
+	column tipo_beco
+		dataType: string
+		summarizeBy: none
+		sourceColumn: tipo_beco
+		lineageTag: 30000002-0001-4000-8000-000000000007
+
+	column formato_lote
+		dataType: string
+		summarizeBy: none
+		sourceColumn: formato_lote
+		lineageTag: 30000002-0001-4000-8000-000000000008
+
+	column contorno_terreno
+		dataType: string
+		summarizeBy: none
+		sourceColumn: contorno_terreno
+		lineageTag: 30000002-0001-4000-8000-000000000009
+
+	column servicos_disponiveis
+		dataType: string
+		summarizeBy: none
+		sourceColumn: servicos_disponiveis
+		lineageTag: 30000002-0001-4000-8000-000000000010
+
+	column configuracao_lote
+		dataType: string
+		summarizeBy: none
+		sourceColumn: configuracao_lote
+		lineageTag: 30000002-0001-4000-8000-000000000011
+
+	column inclinacao_lote
+		dataType: string
+		summarizeBy: none
+		sourceColumn: inclinacao_lote
+		lineageTag: 30000002-0001-4000-8000-000000000012
+
+	column condicao_proximidade_1
+		dataType: string
+		summarizeBy: none
+		sourceColumn: condicao_proximidade_1
+		lineageTag: 30000002-0001-4000-8000-000000000013
+
+	column condicao_proximidade_2
+		dataType: string
+		summarizeBy: none
+		sourceColumn: condicao_proximidade_2
+		lineageTag: 30000002-0001-4000-8000-000000000014
+
+	partition dim_localizacao = m
+		mode: import
+		source =
+			let
+				Fonte = if DataSourceMode = "PostgreSQL" then
+					let
+						Db = PostgreSQL.Database(PgServer, PgDatabase),
+						Tabela = Db{[Schema="public", Item="vw_pbi_dim_localizacao"]}[Data]
+					in
+						Tabela
+				else
+					let
+						CsvRaw = Csv.Document(File.Contents(CsvFolderPath & "\dim_localizacao.csv"), [Delimiter=",", Columns=14, Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+						Headers = Table.PromoteHeaders(CsvRaw, [PromoteAllScalars=true])
+					in
+						Headers,
+				Tipado = Table.TransformColumnTypes(
+					Fonte,
+					{
+						{"imovel_id", Int64.Type},
+						{"localizacao_id", Int64.Type},
+						{"bairro_id", Int64.Type},
+						{"bairro", type text},
+						{"zoneamento", type text},
+						{"tipo_rua", type text},
+						{"tipo_beco", type text},
+						{"formato_lote", type text},
+						{"contorno_terreno", type text},
+						{"servicos_disponiveis", type text},
+						{"configuracao_lote", type text},
+						{"inclinacao_lote", type text},
+						{"condicao_proximidade_1", type text},
+						{"condicao_proximidade_2", type text}
+					},
+					"en-US"
+				)
+			in
+				Tipado

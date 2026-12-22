@@ -1,0 +1,120 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.7.0/schema.json",
+  "name": "p2_chart_area_preco",
+  "position": {
+    "x": 648,
+    "y": 144,
+    "z": 6,
+    "height": 268,
+    "width": 616,
+    "tabOrder": 6
+  },
+  "visual": {
+    "visualType": "scatterChart",
+    "query": {
+      "queryState": {
+        "Category": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fato_vendas"
+                    }
+                  },
+                  "Property": "imovel_id"
+                }
+              },
+              "queryRef": "fato_vendas.imovel_id",
+              "active": true
+            }
+          ]
+        },
+        "X": {
+          "projections": [
+            {
+              "field": {
+                "Aggregation": {
+                  "Expression": {
+                    "Column": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "fato_vendas"
+                        }
+                      },
+                      "Property": "area_utilizada_acima_solo"
+                    }
+                  },
+                  "Function": 1
+                }
+              },
+              "queryRef": "Avg(fato_vendas.area_utilizada_acima_solo)"
+            }
+          ]
+        },
+        "Y": {
+          "projections": [
+            {
+              "field": {
+                "Aggregation": {
+                  "Expression": {
+                    "Column": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "fato_vendas"
+                        }
+                      },
+                      "Property": "preco_venda"
+                    }
+                  },
+                  "Function": 1
+                }
+              },
+              "queryRef": "Avg(fato_vendas.preco_venda)"
+            }
+          ]
+        },
+        "Series": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fato_vendas"
+                    }
+                  },
+                  "Property": "foi_reformado"
+                }
+              },
+              "queryRef": "fato_vendas.foi_reformado"
+            }
+          ]
+        }
+      }
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Área habitável (sq ft) vs Preço de venda (US$)'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

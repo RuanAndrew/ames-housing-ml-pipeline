@@ -1,0 +1,135 @@
+table ml_metricas
+	lineageTag: 30000005-0000-4000-8000-000000000001
+
+	column modelo
+		dataType: string
+		summarizeBy: none
+		sourceColumn: modelo
+		lineageTag: 30000005-0001-4000-8000-000000000001
+
+	column papel
+		dataType: string
+		summarizeBy: none
+		sourceColumn: papel
+		lineageTag: 30000005-0001-4000-8000-000000000002
+
+	column rmse
+		dataType: double
+		formatString: "$#,##0.00"
+		summarizeBy: none
+		sourceColumn: rmse
+		lineageTag: 30000005-0001-4000-8000-000000000003
+
+	column mae
+		dataType: double
+		formatString: "$#,##0.00"
+		summarizeBy: none
+		sourceColumn: mae
+		lineageTag: 30000005-0001-4000-8000-000000000004
+
+	column r2
+		dataType: double
+		formatString: 0.0000
+		summarizeBy: none
+		sourceColumn: r2
+		lineageTag: 30000005-0001-4000-8000-000000000005
+
+	column rmse_cv
+		dataType: double
+		formatString: "$#,##0.00"
+		summarizeBy: none
+		sourceColumn: rmse_cv
+		lineageTag: 30000005-0001-4000-8000-000000000006
+
+	column raio_erro_q90
+		dataType: double
+		formatString: "$#,##0.00"
+		summarizeBy: none
+		sourceColumn: raio_erro_q90
+		lineageTag: 30000005-0001-4000-8000-000000000007
+
+	column reducao_rmse_vs_baseline_pct
+		dataType: double
+		formatString: 0.00"%"
+		summarizeBy: none
+		sourceColumn: reducao_rmse_vs_baseline_pct
+		lineageTag: 30000005-0001-4000-8000-000000000008
+
+	column reducao_mae_vs_baseline_pct
+		dataType: double
+		formatString: 0.00"%"
+		summarizeBy: none
+		sourceColumn: reducao_mae_vs_baseline_pct
+		lineageTag: 30000005-0001-4000-8000-000000000009
+
+	column registros_treino
+		dataType: int64
+		formatString: #,##0
+		summarizeBy: none
+		sourceColumn: registros_treino
+		lineageTag: 30000005-0001-4000-8000-000000000010
+
+	column registros_teste
+		dataType: int64
+		formatString: #,##0
+		summarizeBy: none
+		sourceColumn: registros_teste
+		lineageTag: 30000005-0001-4000-8000-000000000011
+
+	column registros_total
+		dataType: int64
+		formatString: #,##0
+		summarizeBy: none
+		sourceColumn: registros_total
+		lineageTag: 30000005-0001-4000-8000-000000000012
+
+	column folds_cv
+		dataType: int64
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: folds_cv
+		lineageTag: 30000005-0001-4000-8000-000000000013
+
+	column trials_optuna
+		dataType: int64
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: trials_optuna
+		lineageTag: 30000005-0001-4000-8000-000000000014
+
+	column random_state
+		dataType: int64
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: random_state
+		lineageTag: 30000005-0001-4000-8000-000000000015
+
+	partition ml_metricas = m
+		mode: import
+		source =
+			let
+				CsvRaw = Csv.Document(File.Contents(CsvFolderPath & "\ml_metricas.csv"), [Delimiter=",", Columns=15, Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+				Headers = Table.PromoteHeaders(CsvRaw, [PromoteAllScalars=true]),
+				Tipado = Table.TransformColumnTypes(
+					Headers,
+					{
+						{"modelo", type text},
+						{"papel", type text},
+						{"rmse", type number},
+						{"mae", type number},
+						{"r2", type number},
+						{"rmse_cv", type number},
+						{"raio_erro_q90", type number},
+						{"reducao_rmse_vs_baseline_pct", type number},
+						{"reducao_mae_vs_baseline_pct", type number},
+						{"registros_treino", Int64.Type},
+						{"registros_teste", Int64.Type},
+						{"registros_total", Int64.Type},
+						{"folds_cv", Int64.Type},
+						{"trials_optuna", Int64.Type},
+						{"random_state", Int64.Type}
+					},
+					"en-US"
+				)
+			in
+				Tipado
